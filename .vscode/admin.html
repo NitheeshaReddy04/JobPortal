@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Job Applications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f0ff 0%, #eef7ff 50%, #fff0f6 100%);
+            min-height: 100vh;
+        }
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(120deg, #6c5ce7 0%, #a55eea 45%, #fd79a8 100%);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 14px rgba(108, 92, 231, 0.35);
+        }
+        .navbar h1 {
+            color: white;
+            font-size: 1.4rem;
+        }
+        .back-btn {
+            background: #00cec9;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .back-btn:hover {
+            background: #00b5b0;
+        }
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 25px 30px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(108, 92, 231, 0.12);
+            text-align: center;
+            border-top: 4px solid #a29bfe;
+        }
+        .stat-card:nth-child(1) { border-top-color: #6c5ce7; }
+        .stat-card:nth-child(2) { border-top-color: #0984e3; }
+        .stat-card:nth-child(3) { border-top-color: #fdcb6e; }
+        .stat-card:nth-child(4) { border-top-color: #00b894; }
+        .stat-card h3 {
+            color: #888;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3436;
+        }
+        .stat-card:nth-child(1) .number { color: #6c5ce7; }
+        .stat-card:nth-child(2) .number { color: #0984e3; }
+        .stat-card:nth-child(3) .number { color: #e17055; }
+        .stat-card:nth-child(4) .number { color: #00b894; }
+        /* Controls */
+        .controls {
+            padding: 0 30px 20px;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 18px;
+            border: 2px solid #dfe1ff;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            background: #fff;
+        }
+        .search-box:focus {
+            border-color: #a55eea;
+        }
+        .refresh-btn {
+            background: linear-gradient(120deg, #6c5ce7, #a55eea);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: opacity 0.3s;
+        }
+        .refresh-btn:hover {
+            opacity: 0.88;
+        }
+        /* Table Container */
+        .table-container {
+            padding: 0 30px 30px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(108, 92, 231, 0.1);
+        }
+        thead {
+            background: linear-gradient(120deg, #2d3436, #4834d4);
+            color: white;
+        }
+        th {
+            padding: 15px 12px;
+            text-align: left;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f3f0ff;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        tr:hover {
+            background: #f6f3ff;
+        }
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-view {
+            background: #0984e3;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        .btn-view:hover {
+            background: #0773c5;
+        }
+        .btn-edit {
+            background: #fdcb6e;
+            color: #2d3436;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .btn-edit:hover {
+            background: #f0b840;
+        }
+        .btn-delete {
+            background: #e84393;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        .btn-delete:hover {
+            background: #d6336c;
+        }
+        .btn-resume {
+            background: #00cec9;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.3s;
+        }
+        .btn-resume:hover {
+            background: #00b5b0;
+        }
+        /* Status Badge */
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-new { background: #dfe6ff; color: #4834d4; }
+        .status-reviewing { background: #ffeaa7; color: #e17055; }
+        .status-shortlisted { background: #55efc4; color: #00876b; }
+        .status-rejected { background: #fab1a0; color: #c0392b; }
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(72, 52, 212, 0.45);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            border-top: 5px solid #a55eea;
+        }
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #4834d4;
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #888;
+        }
+        .modal-field {
+            margin-bottom: 15px;
+        }
+        .modal-field label {
+            display: block;
+            font-weight: 600;
+            color: #6c5ce7;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+        .modal-field input,
+        .modal-field select,
+        .modal-field textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0ff;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .modal-field input:focus,
+        .modal-field select:focus,
+        .modal-field textarea:focus {
+            border-color: #a55eea;
+        }
+        .modal-field textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .modal-field .value {
+            padding: 8px 0;
+            color: #333;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: linear-gradient(120deg, #6c5ce7, #fd79a8);
+            color: white;
+        }
+        .btn-cancel {
+            background: #eee6ff;
+            color: #4834d4;
+        }
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 1.1rem;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a29bfe;
+        }
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #6c5ce7;
+        }
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 2000;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { background: linear-gradient(120deg, #00b894, #00cec9); }
+        .toast.error { background: linear-gradient(120deg, #e84393, #e74c3c); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) {
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+            .table-container {
+                padding: 0 15px 30px;
+            }
+            .controls {
+                padding: 0 15px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <h1>⚙️ Admin Panel</h1>
+        <button class="back-btn" onclick="window.location.href='index.html'">← Back to Portal</button>
+    </nav>
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat-card">
+            <h3>Total Applications</h3>
+            <div class="number" id="totalCount">-</div>
+        </div>
+        <div class="stat-card">
+            <h3>New</h3>
+            <div class="number" id="newCount">-</div>
+        </div>
+        <div class="stat-card">
+            <h3>Reviewing</h3>
+            <div class="number" id="reviewingCount">-</div>
+        </div>
+        <div class="stat-card">
+            <h3>Shortlisted</h3>
+            <div class="number" id="shortlistedCount">-</div>
+        </div>
+    </div>
+    <!-- Controls -->
+    <div class="controls">
+        <input type="text" class="search-box" id="searchBox" placeholder="🔍 Search by name, email, or position...">
+        <button class="refresh-btn" onclick="loadApplications()">🔄 Refresh</button>
+    </div>
+    <!-- Applications Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Position</th>
+                    <th>Experience</th>
+                    <th>Status</th>
+                    <th>Applied On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="applicationsTable">
+                <tr><td colspan="7" class="loading">Loading applications...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <!-- View Modal -->
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('viewModal')">✕</button>
+            <h2>📋 Application Details</h2>
+            <div id="viewContent"></div>
+        </div>
+    </div>
+    <!-- Edit Modal -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal('editModal')">✕</button>
+            <h2>✏️ Edit Application</h2>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="modal-field">
+                    <label>First Name</label>
+                    <input type="text" id="editFirstName" required>
+                </div>
+                <div class="modal-field">
+                    <label>Last Name</label>
+                    <input type="text" id="editLastName" required>
+                </div>
+                <div class="modal-field">
+                    <label>Email</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="modal-field">
+                    <label>Phone</label>
+                    <input type="tel" id="editPhone">
+                </div>
+                <div class="modal-field">
+                    <label>Position</label>
+                    <input type="text" id="editPosition">
+                </div>
+                <div class="modal-field">
+                    <label>Experience</label>
+                    <input type="text" id="editExperience">
+                </div>
+                <div class="modal-field">
+                    <label>Skills</label>
+                    <input type="text" id="editSkills">
+                </div>
+                <div class="modal-field">
+                    <label>Education</label>
+                    <input type="text" id="editEducation">
+                </div>
+                <div class="modal-field">
+                    <label>Status</label>
+                    <select id="editStatus">
+                        <option value="New">New</option>
+                        <option value="Reviewing">Reviewing</option>
+                        <option value="Shortlisted">Shortlisted</option>
+                        <option value="Rejected">Rejected</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <label>Notes</label>
+                    <textarea id="editNotes" placeholder="Admin notes..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeModal('editModal')">Cancel</button>
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+    <script>
+        // ===== CONFIGURATION =====
+        // Replace this with your API Gateway endpoint after deployment
+        const API_BASE_URL = 'https://i1vy8dhk6k.execute-api.ap-south-2.amazonaws.com/prod-n';
+        // File Upload Handling';
+        let allApplications = [];
+        // Load applications on page load
+        document.addEventListener('DOMContentLoaded', loadApplications);
+        // Search functionality
+        document.getElementById('searchBox').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allApplications.filter(app =>
+                (app.firstName + ' ' + app.lastName).toLowerCase().includes(query) ||
+                app.email.toLowerCase().includes(query) ||
+                app.position.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        });
+        async function loadApplications() {
+            const tbody = document.getElementById('applicationsTable');
+            tbody.innerHTML = '<tr><td colspan="7" class="loading">Loading applications...</td></tr>';
+            try {
+                const response = await fetch(API_BASE_URL + '/applications');
+                const data = await response.json();
+                allApplications = data.applications || [];
+                renderTable(allApplications);
+                updateStats();
+            } catch (error) {
+                console.error('Error loading applications:', error);
+                tbody.innerHTML = '<tr><td colspan="7" class="loading">❌ Failed to load. Check API configuration.</td></tr>';
+            }
+        }
+        function renderTable(applications) {
+            const tbody = document.getElementById('applicationsTable');
+            if (applications.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><h3>No applications found</h3><p>Applications will appear here once submitted.</p></td></tr>';
+                return;
+            }
+            tbody.innerHTML = applications.map(app => {
+                const statusClass = 'status-' + (app.status || 'new').toLowerCase();
+                const date = app.appliedAt ? new Date(app.appliedAt).toLocaleDateString() : 'N/A';
+                return '<tr>' +
+                    '<td><strong>' + app.firstName + ' ' + app.lastName + '</strong></td>' +
+                    '<td>' + app.email + '</td>' +
+                    '<td>' + app.position + '</td>' +
+                    '<td>' + app.experience + '</td>' +
+                    '<td><span class="status-badge ' + statusClass + '">' + (app.status || 'New') + '</span></td>' +
+                    '<td>' + date + '</td>' +
+                    '<td><div class="action-btns">' +
+                        '<button class="btn-view" onclick="viewApplication(\'' + app.applicationId + '\')">View</button>' +
+                        '<button class="btn-edit" onclick="editApplication(\'' + app.applicationId + '\')">Edit</button>' +
+                        '<button class="btn-delete" onclick="deleteApplication(\'' + app.applicationId + '\')">Delete</button>' +
+                        (app.resumeUrl ? '<button class="btn-resume" onclick="window.open(\'' + app.resumeUrl + '\')">📄</button>' : '') +
+                    '</div></td>' +
+                '</tr>';
+            }).join('');
+        }
+        function updateStats() {
+            document.getElementById('totalCount').textContent = allApplications.length;
+            document.getElementById('newCount').textContent = allApplications.filter(a => !a.status || a.status === 'New').length;
+            document.getElementById('reviewingCount').textContent = allApplications.filter(a => a.status === 'Reviewing').length;
+            document.getElementById('shortlistedCount').textContent = allApplications.filter(a => a.status === 'Shortlisted').length;
+        }
+        function viewApplication(id) {
+            const app = allApplications.find(a => a.applicationId === id);
+            if (!app) return;
+            const content = document.getElementById('viewContent');
+            content.innerHTML =
+                '<div class="modal-field"><label>Name</label><div class="value">' + app.firstName + ' ' + app.lastName + '</div></div>' +
+                '<div class="modal-field"><label>Email</label><div class="value">' + app.email + '</div></div>' +
+                '<div class="modal-field"><label>Phone</label><div class="value">' + (app.phone || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Date of Birth</label><div class="value">' + (app.dob || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Address</label><div class="value">' + (app.address || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Position</label><div class="value">' + app.position + '</div></div>' +
+                '<div class="modal-field"><label>Experience</label><div class="value">' + app.experience + '</div></div>' +
+                '<div class="modal-field"><label>Skills</label><div class="value">' + (app.skills || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Education</label><div class="value">' + (app.education || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>LinkedIn</label><div class="value">' + (app.linkedin ? '<a href="' + app.linkedin + '" target="_blank">' + app.linkedin + '</a>' : 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Portfolio</label><div class="value">' + (app.portfolio ? '<a href="' + app.portfolio + '" target="_blank">' + app.portfolio + '</a>' : 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Cover Letter</label><div class="value">' + (app.coverLetter || 'N/A') + '</div></div>' +
+                '<div class="modal-field"><label>Status</label><div class="value"><span class="status-badge status-' + (app.status || 'new').toLowerCase() + '">' + (app.status || 'New') + '</span></div></div>' +
+                '<div class="modal-field"><label>Applied On</label><div class="value">' + (app.appliedAt ? new Date(app.appliedAt).toLocaleString() : 'N/A') + '</div></div>' +
+                (app.resumeUrl ? '<div class="modal-field"><label>Resume</label><div class="value"><a href="' + app.resumeUrl + '" target="_blank">📄 Download Resume</a></div></div>' : '');
+            document.getElementById('viewModal').classList.add('active');
+        }
+        function editApplication(id) {
+            const app = allApplications.find(a => a.applicationId === id);
+            if (!app) return;
+            document.getElementById('editId').value = app.applicationId;
+            document.getElementById('editFirstName').value = app.firstName || '';
+            document.getElementById('editLastName').value = app.lastName || '';
+            document.getElementById('editEmail').value = app.email || '';
+            document.getElementById('editPhone').value = app.phone || '';
+            document.getElementById('editPosition').value = app.position || '';
+            document.getElementById('editExperience').value = app.experience || '';
+            document.getElementById('editSkills').value = app.skills || '';
+            document.getElementById('editEducation').value = app.education || '';
+            document.getElementById('editStatus').value = app.status || 'New';
+            document.getElementById('editNotes').value = app.notes || '';
+            document.getElementById('editModal').classList.add('active');
+        }
+        // Edit form submission
+        document.getElementById('editForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const updatedData = {
+                firstName: document.getElementById('editFirstName').value,
+                lastName: document.getElementById('editLastName').value,
+                email: document.getElementById('editEmail').value,
+                phone: document.getElementById('editPhone').value,
+                position: document.getElementById('editPosition').value,
+                experience: document.getElementById('editExperience').value,
+                skills: document.getElementById('editSkills').value,
+                education: document.getElementById('editEducation').value,
+                status: document.getElementById('editStatus').value,
+                notes: document.getElementById('editNotes').value
+            };
+            try {
+                const response = await fetch(API_BASE_URL + '/applications/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedData)
+                });
+                if (response.ok) {
+                    showToast('Application updated successfully!', 'success');
+                    closeModal('editModal');
+                    loadApplications();
+                } else {
+                    showToast('Failed to update application.', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        });
+        async function deleteApplication(id) {
+            if (!confirm('Are you sure you want to delete this application? This action cannot be undone.')) {
+                return;
+            }
+            try {
+                const response = await fetch(API_BASE_URL + '/applications/' + id, {
+                    method: 'DELETE'
+                });
+                if (response.ok) {
+                    showToast('Application deleted.', 'success');
+                    loadApplications();
+                } else {
+                    showToast('Failed to delete application.', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+            }
+        }
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        // Close modal on overlay click
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'toast ' + type;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 4000);
+        }
+    </script>
+</body>
+</html>
